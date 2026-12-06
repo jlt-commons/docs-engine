@@ -40,7 +40,7 @@
                                    :git/sha "e8940a9dd19391fedc85149f74f91d6850940ada"}
          ;; The HTTP server behind `serve`. Only site/serve.clj requires it.
          io.github.jolt-lang/ring-chez-adapter {:git/url "https://github.com/jolt-lang/ring-chez-adapter.git"
-                                                :git/sha "387cf67ea7b6a8573c6ee6abca6026a45bc3b6bf"}}
+                                                :git/sha "6e9f97ff1ba77bf0414fb7025c848523349ca03e"}}
  :tasks
  {;; tick.core first, unconditionally -- see the io.github.jolt-lang/time
   ;; comment above :deps. Everything after it in this list, and every
