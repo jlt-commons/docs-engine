@@ -18,7 +18,7 @@ permissions:
 # change can't turn a docs-engine PR red; workflow_dispatch can try another
 # version.
 env:
-  JOLT_VERSION: ${{ inputs.jolt-version || '0.8.33' }}
+  JOLT_VERSION: ${{ inputs.jolt-version || '0.8.34' }}
 
 # Scoped by ref, so a pull request build cannot supersede another pull
 # request's, and neither queues behind main.
