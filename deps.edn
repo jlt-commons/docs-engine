@@ -26,7 +26,7 @@
          markdown-clj/markdown-clj {:mvn/version "1.12.14"
                                     :exclusions [clj-commons/clj-yaml]}
          io.github.jolt-lang/yaml {:git/url "https://github.com/jolt-lang/yaml.git"
-                                   :git/sha "baeb011f040ea8167917b1d600ac601bb746fea2"}
+                                   :git/tag "v0.0.4" :git/sha "baeb011f040ea8167917b1d600ac601bb746fea2"}
          ;; jolt doesn't bundle selmer, so an explicit :mvn/version is what
          ;; makes `jolt run build` able to resolve selmer.parser at all (see
          ;; docs-engine#3).
@@ -37,10 +37,10 @@
          ;; that happens below, before any task-specific require, so it's
          ;; in place before selmer.parser ever loads.
          io.github.jolt-lang/time {:git/url "https://github.com/jolt-lang/time.git"
-                                   :git/sha "e8940a9dd19391fedc85149f74f91d6850940ada"}
+                                   :git/tag "v0.0.20" :git/sha "e8940a9dd19391fedc85149f74f91d6850940ada"}
          ;; The HTTP server behind `serve`. Only site/serve.clj requires it.
          io.github.jolt-lang/ring-chez-adapter {:git/url "https://github.com/jolt-lang/ring-chez-adapter.git"
-                                                :git/sha "6e9f97ff1ba77bf0414fb7025c848523349ca03e"}}
+                                                :git/tag "v0.13.1" :git/sha "6e9f97ff1ba77bf0414fb7025c848523349ca03e"}}
  :tasks
  {;; tick.core first, unconditionally -- see the io.github.jolt-lang/time
   ;; comment above :deps. Everything after it in this list, and every
