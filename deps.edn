@@ -1,9 +1,7 @@
 ;; deps.edn: docs-engine, the shared static-site generator for jlt-commons
-;; project documentation. It runs on jolt, which reads the :tasks below.
-;;
-;; Every task takes the path to a project checkout. The engine reads that
-;; project's docs/ and writes its _site/, and touches nothing else.
-{:paths ["src" "test" "resources"]
+;; project documentation. Jolt reads :paths and :deps below; the tasks live in
+;; bb.edn, which Jolt reads too.
+{:paths ["src" "resources"]
  :deps  {;; :exclusions drops clj-commons/clj-yaml, markdown-clj's own
          ;; transitive dep for YAML-frontmatter parsing (see docs-engine#3):
          ;; its namespace-load-time DumperOptions$FlowStyle reference isn't
@@ -32,59 +30,11 @@
          ;; docs-engine#3).
          selmer/selmer {:mvn/version "1.13.5"}
          ;; Selmer's date filters reference java.time.format.FormatStyle at
-         ;; namespace-load time (see docs-engine#3). jolt has no built-in
-         ;; java.time shim, but requiring jolt-lang/time installs one, and
-         ;; that happens below, before any task-specific require, so it's
-         ;; in place before selmer.parser ever loads.
+         ;; namespace-load time (see docs-engine#3). Jolt has no built-in
+         ;; java.time shim; this dependency declares the host-class providers
+         ;; that make it available before selmer.parser loads.
          io.github.jolt-lang/time {:git/url "https://github.com/jolt-lang/time.git"
                                    :git/tag "v0.0.21" :git/sha "f5f94685c510076594c17f39b8c51d652b0837d8"}
          ;; The HTTP server behind `serve`. Only site/serve.clj requires it.
          io.github.jolt-lang/ring-chez-adapter {:git/url "https://github.com/jolt-lang/ring-chez-adapter.git"
-                                                :git/tag "v0.13.1" :git/sha "6e9f97ff1ba77bf0414fb7025c848523349ca03e"}}
- :tasks
- {;; tick.core first, unconditionally -- see the io.github.jolt-lang/time
-  ;; comment above :deps. Everything after it in this list, and every
-  ;; task's own :requires, can then assume java.time is fully available.
-  :requires ([tick.core]
-             [site.project :as project])
-
-  :init
-  (def project-dir
-    (fn []
-      (or (first *command-line-args*)
-          (do (println "Usage: jolt run <task> <path-to-project> [...]")
-              (println "  e.g. jolt run serve ../raylib-jlt")
-              (System/exit 1)))))
-
-  info  {:doc "What this is and how to point it at a project"
-         :task (do
-                 (println "docs-engine — the jlt-commons documentation site generator\n")
-                 (println "  jolt run build <project>         generate <project>/_site/")
-                 (println "  jolt run clean <project>         delete <project>/_site/")
-                 (println "  jolt run test                    run the test suite")
-                 (println "  jolt run serve <project> [port]  build, then serve at localhost:3000\n")
-                 (println "Use jolt run <task>, not bare jolt <task>: build collides with jolt's own")
-                 (println "build -m NS subcommand.\n")
-                 (println "A project configures itself in docs/site.edn. See README.md."))}
-
-  test  {:doc "Run the full test suite"
-         :requires ([clojure.test :as t]
-                    [site.markdown-test]
-                    [site.project-test]
-                    [site.core-test]
-                    [site.search-test])
-         :task (let [{:keys [fail error]} (t/run-tests 'site.markdown-test 'site.project-test 'site.core-test 'site.search-test)]
-                 (when (pos? (+ fail error)) (System/exit 1)))}
-
-  build {:doc "Generate a project's site into its _site/ (jolt run build <project>)"
-         :requires ([site.core :as core])
-         :task (core/generate! (project/resolve-project (project-dir)))}
-
-  clean {:doc "Delete a project's _site/ build output (jolt run clean <project>)"
-         :requires ([site.core :as core])
-         :task (core/clean! (project/resolve-project (project-dir)))}
-
-  serve {:doc "Build, then serve a project locally (jolt run serve <project> [port], default 3000)"
-         :requires ([site.serve :as serve])
-         :task (serve/serve! (project/resolve-project (project-dir))
-                             (second *command-line-args*))}}}
+                                                :git/tag "v0.13.1" :git/sha "6e9f97ff1ba77bf0414fb7025c848523349ca03e"}}}

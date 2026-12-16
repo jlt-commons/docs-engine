@@ -391,8 +391,9 @@
 ;; Everything below builds a plain Ring handler `(fn [req]) -> {:status
 ;; :headers :body}` and touches no HTTP-server library at all, so it costs
 ;; build/clean/test nothing. site.serve is the thin wrapper that actually
-;; binds a port, with ring-chez.adapter. Only `serve` loads it, so
-;; build/clean/test never pull in an HTTP server.
+;; binds a port, with ring-chez.adapter on Jolt and org.httpkit.server on
+;; Babashka. Only `serve` loads it, so build/clean/test never pull in an HTTP
+;; server.
 
 (defn- content-type [path]
   (cond

@@ -1,0 +1,48 @@
+;; bb.edn: shared tasks for docs-engine (read by Babashka and Jolt).
+{:paths ["src" "resources"]
+ :deps {markdown-clj/markdown-clj {:mvn/version "1.12.14"
+                                    :exclusions [clj-commons/clj-yaml]}}
+ :tasks
+ {:requires ([site.project :as project])
+
+  :init
+  (do
+    (def run-prefix (if (System/getProperty "babashka.version") "bb run" "jolt run"))
+    (def project-dir
+      (fn []
+        (or (first *command-line-args*)
+            (do (println (str "Usage: " run-prefix " <task> <path-to-project> [...]"))
+                (println (str "  e.g. " run-prefix " serve ../raylib-jlt"))
+                (System/exit 1))))))
+
+  info  {:doc "What this is and how to point it at a project"
+         :task (do
+                 (println "docs-engine — the jlt-commons documentation site generator\n")
+                 (println (str "  " run-prefix " build <project>         generate <project>/_site/"))
+                 (println (str "  " run-prefix " clean <project>         delete <project>/_site/"))
+                 (println (str "  " run-prefix " test                    run the test suite"))
+                 (println (str "  " run-prefix " serve <project> [port]  build, then serve at localhost:3000\n"))
+                 (println "A project configures itself in docs/site.edn. See README.md."))}
+
+  test  {:doc "Run the full test suite"
+         :extra-paths ["test"]
+         :requires ([clojure.test :as t]
+                    [site.markdown-test]
+                    [site.project-test]
+                    [site.core-test]
+                    [site.search-test])
+         :task (let [{:keys [fail error]} (t/run-tests 'site.markdown-test 'site.project-test 'site.core-test 'site.search-test)]
+                 (when (pos? (+ fail error)) (System/exit 1)))}
+
+  build {:doc "Generate a project's site into its _site/ (run build <project>)"
+         :requires ([site.core :as core])
+         :task (core/generate! (project/resolve-project (project-dir)))}
+
+  clean {:doc "Delete a project's _site/ build output (run clean <project>)"
+         :requires ([site.core :as core])
+         :task (core/clean! (project/resolve-project (project-dir)))}
+
+  serve {:doc "Build, then serve a project locally (run serve <project> [port], default 3000)"
+         :requires ([site.serve :as serve])
+         :task (serve/serve! (project/resolve-project (project-dir))
+                             (second *command-line-args*))}}}
