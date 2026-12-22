@@ -14,9 +14,8 @@ on:
 permissions:
   contents: read
 
-# The engine runs on jolt only. Pinned to a release so an overnight jolt
-# change can't turn a docs-engine PR red; workflow_dispatch can try another
-# version.
+# Jolt is pinned to a release so an overnight jolt change can't turn a
+# docs-engine PR red; workflow_dispatch can try another version.
 env:
   JOLT_VERSION: ${{ inputs.jolt-version || '0.8.35' }}
 

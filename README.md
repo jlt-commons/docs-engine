@@ -3,11 +3,12 @@
 The static-site generator behind jlt-commons project documentation. A project
 writes markdown, and this turns it into a site that GitHub Pages serves.
 
-It is a small Clojure program that runs on `jolt`, which reads the tasks in
-`deps.edn` directly. External dependencies (`markdown-clj`, `selmer`, the
+It is a small Clojure program that runs on `jolt` or Babashka. The tasks live
+in `bb.edn`, which both hosts read; Jolt resolves its extra dependencies from
+`deps.edn`. External dependencies (`markdown-clj`, `selmer`, the
 `jolt-lang/yaml`/`jolt-lang/time` shims that make those two resolve under
-jolt, and `ring-chez-adapter` for the preview server) are fetched on first
-run.
+jolt, and `ring-chez-adapter` for the Jolt preview server) are fetched on first
+run. Babashka bundles `selmer` and `org.httpkit.server`.
 
 ## The idea
 
@@ -89,22 +90,32 @@ callout.
 
 ## Building
 
+Both hosts expose the same tasks: `build`, `clean`, `test`, and `serve`.
+
 ```bash
-jolt run build ../your-project     # generate ../your-project/_site/
-jolt run clean ../your-project     # delete the build output
-jolt run test                      # the test suite
-jolt run serve ../your-project     # build, then serve, honouring :base-path
+# Babashka
+bb run build ../your-project       # generate ../your-project/_site/
+bb run clean ../your-project       # delete the build output
+bb run test                        # the test suite
+bb run serve ../your-project       # build, then serve, honouring :base-path
+bb run serve ../your-project 4000
+
+# Jolt
+jolt run build ../your-project
+jolt run clean ../your-project
+jolt run test
+jolt run serve ../your-project
 jolt run serve ../your-project 4000
 ```
 
 Use `jolt run <task>`, not bare `jolt <task>`, because `build` collides with
-jolt's own native `build -m NS` compiler subcommand. The preview server binds
-with `ring-chez-adapter`.
+jolt's own native `build -m NS` compiler subcommand. The Jolt preview server
+binds with `ring-chez-adapter`; the Babashka one uses `org.httpkit.server`.
 
 `_site/` is generated. Add it to the project's `.gitignore`.
 
-`jolt run serve` mounts the build at the project's configured `:base-path`, so the
-local URL matches the deployed one. A project with `:base-path "/your-project"`
+The preview server mounts the build at the project's configured `:base-path`, so
+the local URL matches the deployed one. A project with `:base-path "/your-project"`
 previews at `http://localhost:3000/your-project/`, and the server prints that
 full URL when it starts. A root-hosted project is served at `/` as before.
 
