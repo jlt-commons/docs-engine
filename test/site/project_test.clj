@@ -73,3 +73,9 @@
   (is (= [{:label "Fleet" :href "/fleet/"}]
          (:nav-links (project/resolve-project
                       (scratch-project! {:nav-links [{:label "Fleet" :href "/fleet/"}]}))))))
+
+(deftest search-passes-through-from-site-edn
+  ;; Absent stays absent: site.core/search-enabled? reads that as on.
+  (is (not (contains? (project/resolve-project (scratch-project! nil)) :search)))
+  (is (false? (:search (project/resolve-project (scratch-project! {:search false})))))
+  (is (true? (:search (project/resolve-project (scratch-project! {:search true}))))))

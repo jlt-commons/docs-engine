@@ -457,3 +457,9 @@
       ;; markdown-clj writes the brackets in code as entities
       (is (not (str/includes? html "markdown-alert")))
       (is (str/includes? html "<pre><code>&gt; &#91;!NOTE&#93;")))))
+
+(deftest underscores-in-link-targets-stay-literal
+  (is (str/includes? (md/render-markdown "[a](my_page.md#x_y)\n") "href='my_page.md#x_y'"))
+  (is (str/includes? (md/render-markdown "![a](img/a_b.png)\n") "img/a_b.png"))
+  (testing "text around the link is unchanged"
+    (is (str/includes? (md/render-markdown "see snake_case_name [a](b_c.md)\n") "snake&#95;case&#95;name"))))

@@ -4,7 +4,8 @@
             [cheshire.core :as json]
             [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
-            [site.core :as core]))
+            [site.core :as core]
+            [site.project :as project]))
 
 (deftest base-path-normalizes-every-accepted-form
   (testing "root-hosted sites collapse to the empty string"
@@ -472,3 +473,56 @@
   (let [{:keys [out]} (build-fixture-site! "")]
     (is (fs/exists? (io/file out "js" "search.js")))
     (is (fs/exists? (io/file out "vendor" "lunr" "lunr.min.js")))))
+
+(defn- build-project-dir!
+  "Builds a project laid out on disk the way `jolt run build` does, reading
+   docs/site.edn through resolve-project. build-fixture-site! passes a site
+   map straight to generate!, so it can't catch a key that resolve-project
+   drops. files is a map of relative path -> content. Returns the output dir."
+  [files]
+  (let [dir (fs/file (fs/create-temp-dir {:prefix "jltc-project"}))]
+    (doseq [[path content] files]
+      (let [f (io/file dir path)]
+        (io/make-parents f)
+        (spit f content)))
+    (let [site (project/resolve-project dir)]
+      (core/generate! site)
+      (:output-dir site))))
+
+(deftest search-false-in-site-edn-turns-search-off
+  (let [guide {"docs/guide/index.md" "# Intro\n\nHello.\n"}
+        off   (build-project-dir! (assoc guide "docs/site.edn" "{:search false}"))
+        on    (build-project-dir! (assoc guide "docs/site.edn" "{}"))
+        page  (fn [out] (slurp (io/file out "guide" "index.html")))]
+    (is (not (fs/exists? (io/file off "search-documents.json"))))
+    (is (not (str/includes? (page off) "nav-search")))
+    (is (not (str/includes? (page off) "search.js")))
+    (testing "and it stays on without the key"
+      (is (fs/exists? (io/file on "search-documents.json")))
+      (is (str/includes? (page on) "nav-search")))))
+
+(deftest links-to-guide-pages-with-underscores-reach-the-built-pages
+  (testing "from a guide page, and from the homepage rendered from it"
+    (let [out (build-project-dir!
+               {"docs/guide/index.md"       "# Intro\n\n[a](my_page.md) [b](sub/other_page.md#a_b)\n"
+                "docs/guide/my_page.md"     "# Mine\n"
+                "docs/guide/sub/other_page.md" "# Other\n\n[up](../my_page.md)\n"})
+          doc  (slurp (io/file out "guide" "index.html"))
+          sub  (slurp (io/file out "guide" "sub" "other_page.html"))
+          home (slurp (io/file out "index.html"))]
+      (is (fs/exists? (io/file out "guide" "my_page.html")))
+      (is (str/includes? doc "href='my_page.html'"))
+      (is (str/includes? doc "href='sub/other_page.html#a_b'"))
+      (is (str/includes? sub "href='../my_page.html'"))
+      (is (str/includes? home "href='guide/my_page.html'"))
+      (is (str/includes? home "href='guide/sub/other_page.html#a_b'"))))
+  (testing "from a README homepage, for guide links and asset links"
+    (let [out  (build-project-dir!
+                {"README.md"               (str "# R\n\n[a](docs/guide/my_page.md#a_b)\n\n"
+                                                "<img src=\"docs/my_images/logo_a.svg\">\n")
+                 "docs/site.edn"           "{:base-path \"/lib\" :asset-dirs [\"my_images\"]}"
+                 "docs/my_images/logo_a.svg" "<svg/>"
+                 "docs/guide/my_page.md"   "# Mine\n"})
+          home (slurp (io/file out "index.html"))]
+      (is (str/includes? home "href='/lib/guide/my_page.html#a_b'"))
+      (is (str/includes? home "src=\"/lib/my_images/logo_a.svg\"")))))

@@ -127,4 +127,6 @@
      ;; Only when the site said something. Absent means auto-detect per page,
      ;; which is right almost always; see site.core/mermaid-needed?.
      (when (contains? cfg :mermaid) {:mermaid (:mermaid cfg)})
-     (when (contains? cfg :nav-links) {:nav-links (:nav-links cfg)}))))
+     (when (contains? cfg :nav-links) {:nav-links (:nav-links cfg)})
+     ;; Absent means on; see site.core/search-enabled?.
+     (when (contains? cfg :search) {:search (:search cfg)}))))
