@@ -91,20 +91,20 @@ callout.
 ## Building
 
 ```bash
-jolt run build ../your-project     # generate ../your-project/_site/
-jolt run clean ../your-project     # delete the build output
-jolt run test                      # the test suite
-jolt run serve ../your-project     # build, then serve, honouring :base-path
-jolt run serve ../your-project 4000
+jolt build ../your-project     # generate ../your-project/_site/
+jolt clean ../your-project     # delete the build output
+jolt test                      # the test suite
+jolt serve ../your-project     # build, then serve, honouring :base-path
+jolt serve ../your-project 4000
 ```
 
-Use `jolt run <task>`, not bare `jolt <task>`, because `build` collides with
-jolt's own native `build -m NS` compiler subcommand. The preview server binds
-with `ring-chez-adapter`.
+`jolt run <task>` works too. Up to v0.4.9 it's the only way to build, because
+plain `jolt build` ran jolt's own compiler command there. The preview server
+binds with `ring-chez-adapter`.
 
 `_site/` is generated. Add it to the project's `.gitignore`.
 
-`jolt run serve` mounts the build at the project's configured `:base-path`, so the
+`jolt serve` mounts the build at the project's configured `:base-path`, so the
 local URL matches the deployed one. A project with `:base-path "/your-project"`
 previews at `http://localhost:3000/your-project/`, and the server prints that
 full URL when it starts. A root-hosted project is served at `/` as before.

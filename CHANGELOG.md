@@ -11,6 +11,10 @@ on your side are marked **Breaking**.
 
 ## Unreleased
 
+- `jolt build <project>` generates the site, so every task runs as
+  `jolt <task>`. Plain `jolt build` used to run jolt's own compiler command.
+  `jolt run build` works as before.
+
 ## v0.4.9 - 2026-12-27
 
 - `:search false` in `docs/site.edn` turns search off. The setting was dropped

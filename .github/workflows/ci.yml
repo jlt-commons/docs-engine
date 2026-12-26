@@ -56,8 +56,11 @@ jobs:
           mkdir -p "$root/docs/guide"
           printf '# Jolt\n\nBuilt by jolt.\n' > "$root/docs/guide/index.md"
           printf '{:base-path "/jolt-project" :title "Jolt"}\n' > "$root/docs/site.edn"
-          jolt run build "$root"
-          test -f "$root/_site/guide/index.html" || { echo "jolt run build wrote no guide page"; exit 1; }
+          # Plain `jolt build`, which :override-builtin points at the task. The
+          # end-to-end step below covers `jolt run build`, which project
+          # workflows call.
+          jolt build "$root"
+          test -f "$root/_site/guide/index.html" || { echo "jolt build wrote no guide page"; exit 1; }
           grep -q 'href="/jolt-project/css/screen.css"' "$root/_site/guide/index.html" \
             || { echo "jolt build lost the base path"; exit 1; }
 
