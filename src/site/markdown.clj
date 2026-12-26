@@ -311,6 +311,16 @@
                         "<p class=\"markdown-alert-title\">" (alert-titles k) "</p>"
                         "<p>" body "</div>")))))
 
+(defn- literal-underscores-in-urls
+  "Turns &#95; back into _ inside href and src values. The entity comes from
+   escape-intraword-underscores, which escapes a link's target along with the
+   text around it. A browser reads both the same, but the link rewriters match
+   on the path as text and stop at a #, so my&#95;page.md never became
+   my_page.html and the link was a 404."
+  [html]
+  (str/replace html #"(href|src)=('[^']*'|\"[^\"]*\")"
+               (fn [[_ attr url]] (str attr "=" (str/replace url "&#95;" "_")))))
+
 (defn render-markdown
   "markdown -> HTML. Does NOT use markdown-clj's own :heading-anchors —
    its id-generation embeds literal entity text (&#95; etc.) in id
@@ -327,10 +337,11 @@
   [markdown-text]
   (github-alerts
    (escape-stray-lt
-    (md/md-to-html-string (-> markdown-text
-                              escape-intraword-underscores
-                              unwrap-hard-wraps)
-                          :code-style (fn [lang] (str "class=\"" lang "\""))))))
+    (literal-underscores-in-urls
+     (md/md-to-html-string (-> markdown-text
+                               escape-intraword-underscores
+                               unwrap-hard-wraps)
+                           :code-style (fn [lang] (str "class=\"" lang "\"")))))))
 
 (defn assign-heading-ids
   "Adds a unique id= to every <h1>/<h2>/<h3>, computed from its OWN

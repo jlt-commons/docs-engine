@@ -64,6 +64,7 @@ Leave `:base-path` as `""` only for a site served at a domain root.
 | `:templates-dir` | `templates` | Where project templates live, relative to `docs/` |
 | `:home-template` | none, so the generic homepage | A file in the templates dir |
 | `:search` | `true` | `false` turns off the search index, the nav search box and the script tag |
+| `:mermaid` | detected per page | `true` loads the mermaid bundle on every page, `false` on none. Set it when a diagram arrives through a template include, which the detection can't see |
 | `:nav-links` | none | Extra nav links after Docs, as `[{:label "Fleet" :href "/fleet/"}]`. An href starting with `/` gets the base path, an absolute URL is left alone |
 
 `:asset-dirs` is an allowlist, and each entry names one directory directly under
@@ -218,6 +219,7 @@ output is not empty, and deploys to Pages from `main` only.
 
 Pin a tag rather than tracking `main`, so a change here cannot break a project's
 docs build without someone choosing it.
+[CHANGELOG.md](CHANGELOG.md) lists what each tag changed.
 
 ## Where this came from
 
@@ -227,5 +229,5 @@ base-path support for the organization site
 then extracted here and generalized: project-supplied config and templates, asset
 directories, a generic homepage, and mermaid.
 
-The organization site still carries its own copy of the earlier port. Moving it
-onto this engine is worth doing and has not been done yet.
+The organization site builds with this engine too, pinned to a tag like any
+other project.
