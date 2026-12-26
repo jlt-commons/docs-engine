@@ -11,6 +11,8 @@ on your side are marked **Breaking**.
 
 ## Unreleased
 
+## v0.4.9 - 2026-12-27
+
 - `:search false` in `docs/site.edn` turns search off. The setting was dropped
   when the config was read, so it had no effect from v0.4.0 to v0.4.8.
 - A link to a guide page with an underscore in its name, like `my_page.md`,
