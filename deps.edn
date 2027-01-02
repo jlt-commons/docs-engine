@@ -37,7 +37,7 @@
          ;; that happens below, before any task-specific require, so it's
          ;; in place before selmer.parser ever loads.
          io.github.jolt-lang/time {:git/url "https://github.com/jolt-lang/time.git"
-                                   :git/tag "v0.0.25" :git/sha "126d9b9dcc2fad104f83d11a445585b28c58be0d"}
+                                   :git/tag "v0.1.2" :git/sha "ee6a3d33b74c7aef96ec096c254e5427a8a624c8"}
          ;; The HTTP server behind `serve`. Only site/serve.clj requires it.
          io.github.jolt-lang/ring-chez-adapter {:git/url "https://github.com/jolt-lang/ring-chez-adapter.git"
                                                 :git/tag "v0.13.2" :git/sha "f284f7a98ea7cb9ee9728bdb3e5022f329be4dcd"}}
